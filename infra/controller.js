@@ -80,7 +80,6 @@ async function injectAuthenticatedUser(request) {
   const sessionObject = await session.findOneValidByToken(sessionToken);
 
   const userObject = await user.findOneById(sessionObject.user_id);
-  console.log(userObject);
 
   request.context = {
     ...request.context,

@@ -11,9 +11,9 @@ beforeAll(async () => {
 });
 
 describe("Use case: registration Flow (all sucessful)", () => {
-  let createUserREsponseBody, activationTokenId;
+  let createUserResponseBody, activationTokenId;
   test("Create user account", async () => {
-    const createdUserREsponse = await fetch(
+    const createdUserResponse = await fetch(
       "http://localhost:3000/api/v1/users",
       {
         method: "POST",
@@ -28,17 +28,17 @@ describe("Use case: registration Flow (all sucessful)", () => {
       },
     );
 
-    expect(createdUserREsponse.status).toBe(201);
-    createUserREsponseBody = await createdUserREsponse.json();
+    expect(createdUserResponse.status).toBe(201);
+    createUserResponseBody = await createdUserResponse.json();
 
-    expect(createUserREsponseBody).toEqual({
-      id: createUserREsponseBody.id,
+    expect(createUserResponseBody).toEqual({
+      id: createUserResponseBody.id,
       username: "registrationFlow",
       email: "registration.flow@dousuario.com",
       features: ["read:activation_token"],
-      password: createUserREsponseBody.password,
-      created_at: createUserREsponseBody.created_at,
-      updated_at: createUserREsponseBody.updated_at,
+      password: createUserResponseBody.password,
+      created_at: createUserResponseBody.created_at,
+      updated_at: createUserResponseBody.updated_at,
     });
   });
 
@@ -59,7 +59,7 @@ describe("Use case: registration Flow (all sucessful)", () => {
     const activationTokenObject =
       await activation.findOneValidById(activationTokenId);
 
-    expect(activationTokenObject.user_id).toBe(createUserREsponseBody.id);
+    expect(activationTokenObject.user_id).toBe(createUserResponseBody.id);
     expect(activationTokenObject.used_at).toBe(null);
   });
 
