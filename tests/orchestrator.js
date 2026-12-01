@@ -4,6 +4,7 @@ import database from "infra/database.js";
 import migrator from "models/migrator.js";
 import user from "models/user.js";
 import session from "models/session.js";
+import activation from "models/activation";
 
 const emailHttpUrl = `http://${process.env.EMAIL_HTTP_HOST}:${process.env.EMAIL_HTTP_PORT}`;
 
@@ -58,13 +59,21 @@ async function createUser(userObject) {
   });
 }
 
+async function activateUser(userObject) {
+  return await activation.activateUserById(userObject.id);
+}
+
 async function createSession(userId) {
   return await session.create(userId);
 }
 
 async function deleteAllEmail() {
-  console.log(emailHttpUrl);
   await fetch(`${emailHttpUrl}/messages`, { method: "DELETE" });
+}
+
+function extractUUID(text) {
+  const match = text.match(/[0-9a-fA-F-]{36}/);
+  return match ? match[0] : null;
 }
 
 async function getLastEmail() {
@@ -72,12 +81,19 @@ async function getLastEmail() {
     method: "GET",
   });
   const emailListBody = await emailListResponse.json();
+
   const lastEmailItem = emailListBody.pop();
 
+  if (!lastEmailItem) {
+    return null;
+  }
+
   //mailCatcher uses .plain to get text of email or .html to get html of email
+
   const emailTextResponse = await fetch(
     `${emailHttpUrl}/messages/${lastEmailItem.id}.plain`,
   );
+
   const emailTextBody = await emailTextResponse.text();
 
   lastEmailItem.text = emailTextBody;
@@ -92,6 +108,8 @@ const orchestrator = {
   createSession,
   deleteAllEmail,
   getLastEmail,
+  extractUUID,
+  activateUser,
 };
 
 export default orchestrator;
