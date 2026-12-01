@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 
 describe("Use case: registration Flow (all sucessful)", () => {
-  let createUserResponseBody, activationTokenId;
+  let createUserResponseBody, activationTokenId, createSessionsResponse;
   test("Create user account", async () => {
     const createdUserResponse = await fetch(
       "http://localhost:3000/api/v1/users",
@@ -78,7 +78,7 @@ describe("Use case: registration Flow (all sucessful)", () => {
     expect(Date.parse(activationResponseBody.used_at)).not.toBeNaN();
 
     const activatedUser = await user.findOneByUsername("RegistrationFlow");
-    expect(activatedUser.features).toEqual(["create:session"]);
+    expect(activatedUser.features).toEqual(["create:session", "read:session"]);
   });
 
   test("Activate account already activated", async () => {
@@ -93,7 +93,7 @@ describe("Use case: registration Flow (all sucessful)", () => {
   });
 
   test("Login", async () => {
-    const createSessionsResponse = await fetch(
+    createSessionsResponse = await fetch(
       `${webserver.origin}/api/v1/sessions`,
       {
         method: "POST",
@@ -108,5 +108,25 @@ describe("Use case: registration Flow (all sucessful)", () => {
     );
 
     expect(createSessionsResponse.status).toBe(201);
+  });
+
+  test("Get user information with anonymous user", async () => {
+    const response = await fetch(`http://localhost:3000/api/v1/user`);
+
+    expect(response.status).toBe(403);
+  });
+
+  test("Get user information with valid user session", async () => {
+    const sessionResponseBody = await createSessionsResponse.json();
+
+    const response = await fetch(`http://localhost:3000/api/v1/user`, {
+      headers: {
+        Cookie: `session_id=${sessionResponseBody.token}`,
+      },
+    });
+
+    expect(response.status).toBe(200);
+
+    expect(sessionResponseBody.user_id).toBe(createUserResponseBody.id);
   });
 });

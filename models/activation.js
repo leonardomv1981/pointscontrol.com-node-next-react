@@ -94,7 +94,10 @@ ${webserver.origin}/activations/${activationToken.id}`,
 }
 
 async function activateUserById(userId) {
-  const activatedUser = await user.setFeature(userId, ["create:session"]);
+  const activatedUser = await user.setFeature(userId, [
+    "create:session",
+    "read:session",
+  ]);
   return activatedUser;
 }
 
